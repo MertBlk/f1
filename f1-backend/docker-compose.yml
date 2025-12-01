@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  f1-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: f1-race-replay-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist cache data between restarts
+      - fastf1-cache:/app/.fastf1-cache
+      - computed-data:/app/computed_data
+      # Mount source code for development (optional - comment out for production)
+      # - ./app:/app/app
+    environment:
+      - FASTF1_CACHE_DIR=/app/.fastf1-cache
+      - COMPUTED_DATA_DIR=/app/computed_data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  fastf1-cache:
+    driver: local
+  computed-data:
+    driver: local
